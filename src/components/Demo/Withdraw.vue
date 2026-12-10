@@ -137,6 +137,7 @@ import BigNumber from "bignumber.js";
 import { useStore } from "@/store";
 import { initComputerClient } from "@/utils/api";
 import { RPC, SOL_ASSET_ID, XIN_ASSET_ID } from "@/utils/constant";
+import { sanitizeAmount } from "@/utils/number";
 
 const notification = useNotification();
 const POLL_INTERVAL = 1000 * 5;
@@ -193,11 +194,9 @@ const isValidAddress = computed(() => {
 
 const useRestrictAmount = (e: Event, oldValue: string) => {
   const target = e.target as HTMLInputElement;
-
-  if (target.value.match(/^(\d*\.?\d{0,8})?$/)?.[0] === undefined) {
-    amount.value = oldValue ?? "";
-    target.value = amount.value;
-  } else amount.value = target.value;
+  const nextValue = sanitizeAmount(target.value, oldValue ?? "");
+  amount.value = nextValue;
+  if (target.value !== nextValue) target.value = nextValue;
 };
 
 const deploying = ref("");
